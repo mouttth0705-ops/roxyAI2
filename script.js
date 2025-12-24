@@ -1037,6 +1037,14 @@ function createBrowserWindow(windowId, windowName, accountNumber) {
             <button class="nav-btn">⋮</button>
         </div>
         <iframe class="browser-frame-multi" data-account="${accountNumber}"></iframe>
+        <div class="resize-handle resize-e"></div>
+        <div class="resize-handle resize-s"></div>
+        <div class="resize-handle resize-w"></div>
+        <div class="resize-handle resize-n"></div>
+        <div class="resize-handle resize-se"></div>
+        <div class="resize-handle resize-sw"></div>
+        <div class="resize-handle resize-ne"></div>
+        <div class="resize-handle resize-nw"></div>
     `;
     
     container.appendChild(browserWindow);
@@ -1066,6 +1074,9 @@ function createBrowserWindow(windowId, windowName, accountNumber) {
         accountNumber: accountNumber,
         publishStatus: 'pending'
     };
+    
+    // 初始化窗口拖动和缩放
+    initBrowserWindowDragResize(browserWindow);
     
     return windowKey;
 }
@@ -1192,5 +1203,158 @@ function resetBatchPublishStats() {
 document.getElementById('batchPublishModal')?.addEventListener('click', function(e) {
     if (e.target === this) {
         closeBatchPublishPanel();
+    }
+});
+
+// ============= 浏览器窗口拖动和缩放功能 =============
+
+let activeDragWindow = null;
+let activeResizeWindow = null;
+let resizeDirection = null;
+let browserDragStartX = 0;
+let browserDragStartY = 0;
+let browserWindowStartLeft = 0;
+let browserWindowStartTop = 0;
+let browserWindowStartWidth = 0;
+let browserWindowStartHeight = 0;
+
+// 初始化浏览器窗口的拖动和缩放
+function initBrowserWindowDragResize(browserWindow) {
+    const header = browserWindow.querySelector('.browser-header');
+    
+    // 拖动功能
+    header.addEventListener('mousedown', function(e) {
+        // 忽略按钮点击
+        if (e.target.closest('.browser-close') || e.target.closest('.tab-close')) {
+            return;
+        }
+        
+        e.preventDefault();
+        activeDragWindow = browserWindow;
+        
+        browserDragStartX = e.clientX;
+        browserDragStartY = e.clientY;
+        
+        const rect = browserWindow.getBoundingClientRect();
+        browserWindowStartLeft = rect.left + rect.width / 2;
+        browserWindowStartTop = rect.top + rect.height / 2;
+        
+        browserWindow.style.transition = 'none';
+        browserWindow.classList.add('dragging');
+        document.body.style.userSelect = 'none';
+    });
+    
+    // 缩放功能
+    const resizeHandles = browserWindow.querySelectorAll('.resize-handle');
+    resizeHandles.forEach(handle => {
+        handle.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            activeResizeWindow = browserWindow;
+            
+            // 确定缩放方向
+            if (handle.classList.contains('resize-e')) resizeDirection = 'e';
+            else if (handle.classList.contains('resize-s')) resizeDirection = 's';
+            else if (handle.classList.contains('resize-w')) resizeDirection = 'w';
+            else if (handle.classList.contains('resize-n')) resizeDirection = 'n';
+            else if (handle.classList.contains('resize-se')) resizeDirection = 'se';
+            else if (handle.classList.contains('resize-sw')) resizeDirection = 'sw';
+            else if (handle.classList.contains('resize-ne')) resizeDirection = 'ne';
+            else if (handle.classList.contains('resize-nw')) resizeDirection = 'nw';
+            
+            browserDragStartX = e.clientX;
+            browserDragStartY = e.clientY;
+            
+            const rect = browserWindow.getBoundingClientRect();
+            browserWindowStartLeft = rect.left;
+            browserWindowStartTop = rect.top;
+            browserWindowStartWidth = rect.width;
+            browserWindowStartHeight = rect.height;
+            
+            browserWindow.style.transition = 'none';
+            browserWindow.classList.add('resizing');
+            document.body.style.userSelect = 'none';
+        });
+    });
+}
+
+// 全局鼠标移动事件
+document.addEventListener('mousemove', function(e) {
+    // 处理拖动
+    if (activeDragWindow) {
+        const deltaX = e.clientX - browserDragStartX;
+        const deltaY = e.clientY - browserDragStartY;
+        
+        const newLeft = browserWindowStartLeft + deltaX;
+        const newTop = browserWindowStartTop + deltaY;
+        
+        activeDragWindow.style.left = newLeft + 'px';
+        activeDragWindow.style.top = newTop + 'px';
+    }
+    
+    // 处理缩放
+    if (activeResizeWindow && resizeDirection) {
+        const deltaX = e.clientX - browserDragStartX;
+        const deltaY = e.clientY - browserDragStartY;
+        
+        let newWidth = browserWindowStartWidth;
+        let newHeight = browserWindowStartHeight;
+        let newLeft = browserWindowStartLeft;
+        let newTop = browserWindowStartTop;
+        
+        // 根据方向调整大小和位置
+        if (resizeDirection.includes('e')) {
+            newWidth = Math.max(400, browserWindowStartWidth + deltaX);
+        }
+        if (resizeDirection.includes('w')) {
+            newWidth = Math.max(400, browserWindowStartWidth - deltaX);
+            newLeft = browserWindowStartLeft + deltaX;
+            if (newWidth === 400) {
+                newLeft = browserWindowStartLeft + browserWindowStartWidth - 400;
+            }
+        }
+        if (resizeDirection.includes('s')) {
+            newHeight = Math.max(300, browserWindowStartHeight + deltaY);
+        }
+        if (resizeDirection.includes('n')) {
+            newHeight = Math.max(300, browserWindowStartHeight - deltaY);
+            newTop = browserWindowStartTop + deltaY;
+            if (newHeight === 300) {
+                newTop = browserWindowStartTop + browserWindowStartHeight - 300;
+            }
+        }
+        
+        activeResizeWindow.style.width = newWidth + 'px';
+        activeResizeWindow.style.height = newHeight + 'px';
+        activeResizeWindow.style.left = newLeft + 'px';
+        activeResizeWindow.style.top = newTop + 'px';
+        activeResizeWindow.style.transform = 'none';
+    }
+});
+
+// 全局鼠标释放事件
+document.addEventListener('mouseup', function() {
+    if (activeDragWindow) {
+        activeDragWindow.style.transition = '';
+        activeDragWindow.classList.remove('dragging');
+        document.body.style.userSelect = '';
+        activeDragWindow = null;
+    }
+    
+    if (activeResizeWindow) {
+        activeResizeWindow.style.transition = '';
+        activeResizeWindow.classList.remove('resizing');
+        document.body.style.userSelect = '';
+        activeResizeWindow = null;
+        resizeDirection = null;
+    }
+});
+
+// 初始化主浏览器窗口的拖动和缩放
+window.addEventListener('load', function() {
+    const mainBrowserWindow = document.getElementById('browserWindow');
+    if (mainBrowserWindow) {
+        initBrowserWindowDragResize(mainBrowserWindow);
     }
 });
