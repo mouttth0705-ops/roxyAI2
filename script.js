@@ -1,4 +1,4 @@
-// AI助手状态管理
+// 数字员工状态管理
 let isAIOpen = false;
 let isTaskRunning = false;
 let currentScript = null; // 当前执行的脚本
@@ -86,7 +86,7 @@ function updateTaskbarTime() {
     }
 }
 
-// 切换AI助手显示/隐藏
+// 切换数字员工显示/隐藏
 function toggleAI() {
     const aiAssistant = document.getElementById('aiAssistant');
     const toggleBtn = document.getElementById('toggleAIBtn');
