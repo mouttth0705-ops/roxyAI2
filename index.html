@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoxyBrowser v3.6.2</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Windows 11 风格桌面背景 -->
+    <div class="desktop-background"></div>
+    
+    <!-- Windows 11 任务栏 -->
+    <div class="taskbar">
+        <div class="taskbar-start">
+            <button class="start-button">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <rect x="1" y="1" width="7" height="7" rx="1"/>
+                    <rect x="10" y="1" width="7" height="7" rx="1"/>
+                    <rect x="1" y="10" width="7" height="7" rx="1"/>
+                    <rect x="10" y="10" width="7" height="7" rx="1"/>
+                </svg>
+            </button>
+            <div class="taskbar-search">
+                <span class="search-icon">🔍</span>
+                <span class="search-text">搜索</span>
+            </div>
+        </div>
+        
+        <div class="taskbar-center">
+            <div class="taskbar-app active" title="RoxyBrowser">
+                <div class="app-icon">🌐</div>
+                <div class="active-indicator"></div>
+            </div>
+            <div class="taskbar-app" title="Microsoft Edge">
+                <div class="app-icon">🌊</div>
+            </div>
+            <div class="taskbar-app" title="文件资源管理器">
+                <div class="app-icon">📁</div>
+            </div>
+            <div class="taskbar-app" title="Chrome">
+                <div class="app-icon">🔵</div>
+            </div>
+            <div class="taskbar-app" title="Visual Studio Code">
+                <div class="app-icon">💻</div>
+            </div>
+        </div>
+        
+        <div class="taskbar-end">
+            <div class="system-tray">
+                <div class="tray-icon">📶</div>
+                <div class="tray-icon">🔊</div>
+                <div class="tray-icon">🔋</div>
+                <div class="tray-icon">🌐</div>
+            </div>
+            <div class="datetime">
+                <div class="time" id="taskbarTime">14:30</div>
+                <div class="date" id="taskbarDate">2025/12/17</div>
+            </div>
+            <button class="notification-center">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 2C6.34 2 5 3.34 5 5v3l-1.5 2H12.5L11 8V5c0-1.66-1.34-3-3-3zm3 11c0 1.1-.9 2-2 2s-2-.9-2-2"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div class="container" id="mainWindow">
+        <!-- 窗口控制栏 -->
+        <div class="window-controls">
+            <div class="window-title">
+                <span class="window-icon">🌐</span>
+                <span class="window-title-text">RoxyBrowser v3.6.2</span>
+            </div>
+            <div class="window-buttons">
+                <button class="window-btn minimize-btn" onclick="minimizeWindow()" title="最小化">
+                    <svg width="12" height="12" viewBox="0 0 12 12">
+                        <line x1="0" y1="6" x2="12" y2="6" stroke="currentColor" stroke-width="1"/>
+                    </svg>
+                </button>
+                <button class="window-btn maximize-btn" id="maximizeBtn" onclick="toggleMaximize()" title="最大化">
+                    <svg width="12" height="12" viewBox="0 0 12 12">
+                        <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1"/>
+                    </svg>
+                </button>
+                <button class="window-btn close-btn" onclick="closeWindow()" title="关闭">
+                    <svg width="12" height="12" viewBox="0 0 12 12">
+                        <line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="1"/>
+                        <line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 窗口内容区域 -->
+        <div class="window-content">
+            <!-- 左侧导航栏 -->
+            <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">🌐</div>
+                <div class="logo-text">RoxyBrowser</div>
+            </div>
+            
+            <div class="menu-item active">
+                <span class="icon">📋</span>
+                <span>创建窗口</span>
+            </div>
+            
+            <div class="menu-item">
+                <span class="icon">📑</span>
+                <span>全部窗口</span>
+            </div>
+            
+            <div class="menu-item">
+                <span class="icon">📊</span>
+                <span>项目管理</span>
+            </div>
+            
+            <div class="menu-section">工具</div>
+            
+            <div class="menu-item">
+                <span class="icon">🔢</span>
+                <span>平台账号</span>
+            </div>
+            
+            <div class="menu-item">
+                <span class="icon">🌍</span>
+                <span>代理 IP</span>
+            </div>
+            
+            <div class="menu-item">
+                <span class="icon">🔄</span>
+                <span>扩展中心</span>
+            </div>
+            
+            <div class="menu-section">自动化</div>
+            
+            <div class="menu-item">
+                <span class="icon">🔁</span>
+                <span>窗口同步</span>
+            </div>
+            
+            <div class="menu-item">
+                <span class="icon">🔌</span>
+                <span>API & MCP</span>
+            </div>
+            
+            <div class="menu-section">团队协作</div>
+            
+            <div class="menu-item">
+                <span class="icon">👥</span>
+                <span>团队</span>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 顶部通知栏 -->
+            <div class="notification-bar">
+                <div class="notification-text">
+                    RoxyBrowser 团队提供了对浏览器特别优化的代理 IP，您可以前往代理中心购买与使用。
+                </div>
+                <button class="close-notification">✕</button>
+            </div>
+
+            <!-- 工具栏 -->
+            <div class="toolbar">
+                <div class="tabs">
+                    <div class="tab active">全部窗口</div>
+                    <div class="tab">收藏</div>
+                    <div class="tab">已打开</div>
+                    <div class="tab">投送中</div>
+                    <div class="tab">回收站</div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn-icon">⚙️</button>
+                    <button class="btn-icon">🏷️</button>
+                </div>
+            </div>
+
+            <!-- 搜索和筛选 -->
+            <div class="search-bar">
+                <div class="search-input">
+                    <input type="text" placeholder="搜索 Ctrl + F">
+                </div>
+                <button class="filter-btn">📋 筛选条件</button>
+                <div class="right-actions">
+                    <button class="btn-sort">⚙️ 自定义排序</button>
+                    <button class="btn-refresh">🔄 刷新</button>
+                </div>
+            </div>
+
+            <!-- 窗口列表表头 -->
+            <div class="table-header">
+                <div class="col-id">ID</div>
+                <div class="col-name">窗口名称</div>
+                <div class="col-status">操作</div>
+                <div class="col-password">备注</div>
+                <div class="col-tags">标签</div>
+                <div class="col-project">项目</div>
+                <div class="col-time">最后打开</div>
+                <div class="col-actions">其他</div>
+            </div>
+
+            <!-- 窗口列表 -->
+            <div class="window-list">
+                <div class="window-item" data-window="MOU-5">
+                    <div class="col-id">MOU-5</div>
+                    <div class="col-name">
+                        <span class="platform-icon">🪟</span>
+                        <span class="platform-icon">📧</span>
+                    </div>
+                    <div class="col-status">
+                        <button class="btn-open" onclick="openWindow('MOU-5')">打开</button>
+                    </div>
+                    <div class="col-password">👤</div>
+                    <div class="col-tags">📎</div>
+                    <div class="col-project">
+                        <span class="badge">000</span>
+                    </div>
+                    <div class="col-time">--</div>
+                    <div class="col-actions">
+                        <button class="btn-icon">📌</button>
+                        <button class="btn-icon">👤</button>
+                        <button class="btn-icon">⋮</button>
+                    </div>
+                </div>
+
+                <div class="window-item" data-window="MOU-4">
+                    <div class="col-id">MOU-4</div>
+                    <div class="col-name">
+                        <span class="platform-icon">🪟</span>
+                        <span class="platform-icon">📧</span>
+                        <span class="platform-icon">📹</span>
+                        <span class="window-name">MOU-1</span>
+                    </div>
+                    <div class="col-status">
+                        <button class="btn-open" onclick="openWindow('MOU-4')">打开</button>
+                    </div>
+                    <div class="col-password">👤</div>
+                    <div class="col-tags">📎</div>
+                    <div class="col-project">
+                        <span class="badge">默认项目</span>
+                    </div>
+                    <div class="col-time">2025/12/08 14:39:57</div>
+                    <div class="col-actions">
+                        <button class="btn-icon">📌</button>
+                        <button class="btn-icon">👤</button>
+                        <button class="btn-icon">⋮</button>
+                    </div>
+                </div>
+
+                <div class="window-item" data-window="MOU-3">
+                    <div class="col-id">MOU-3</div>
+                    <div class="col-name">
+                        <span class="platform-icon">🪟</span>
+                        <span class="platform-icon">📧</span>
+                        <span class="platform-icon">➕</span>
+                    </div>
+                    <div class="col-status">
+                        <button class="btn-open" onclick="openWindow('MOU-3')">打开</button>
+                    </div>
+                    <div class="col-password">👤</div>
+                    <div class="col-tags">📎</div>
+                    <div class="col-project">
+                        <span class="badge">默认项目</span>
+                    </div>
+                    <div class="col-time">2025/12/08 15:38:48</div>
+                    <div class="col-actions">
+                        <button class="btn-icon">📌</button>
+                        <button class="btn-icon">👤</button>
+                        <button class="btn-icon">⋮</button>
+                    </div>
+                </div>
+
+                <div class="window-item" data-window="MOU-2">
+                    <div class="col-id">MOU-2</div>
+                    <div class="col-name">
+                        <span class="platform-icon">🪟</span>
+                        <span class="platform-icon">🇩🇪</span>
+                        <span class="platform-icon">➕</span>
+                        <span class="window-name">ios test</span>
+                    </div>
+                    <div class="col-status">
+                        <button class="btn-open" onclick="openWindow('MOU-2')">打开</button>
+                    </div>
+                    <div class="col-password">👤</div>
+                    <div class="col-tags">📎</div>
+                    <div class="col-project">
+                        <span class="badge">默认项目</span>
+                    </div>
+                    <div class="col-time">2025/12/12 14:59:13</div>
+                    <div class="col-actions">
+                        <button class="btn-icon">📌</button>
+                        <button class="btn-icon">👤</button>
+                        <button class="btn-icon">⋮</button>
+                    </div>
+                </div>
+
+                <div class="window-item" data-window="窗口1">
+                    <div class="col-id">MOU-1</div>
+                    <div class="col-name">
+                        <span class="platform-icon">🪟</span>
+                        <span class="platform-icon">🇺🇸</span>
+                        <span class="platform-icon">📷</span>
+                        <span class="window-name">窗口1</span>
+                    </div>
+                    <div class="col-status">
+                        <button class="btn-open" onclick="openWindow('窗口1')">打开</button>
+                    </div>
+                    <div class="col-password">👤</div>
+                    <div class="col-tags">📎</div>
+                    <div class="col-project">
+                        <span class="badge">默认项目</span>
+                    </div>
+                    <div class="col-time">2025/12/13 20:49:18</div>
+                    <div class="col-actions">
+                        <button class="btn-icon">📌</button>
+                        <button class="btn-icon">👤</button>
+                        <button class="btn-icon">⋮</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部分页 -->
+            <div class="pagination">
+                <div class="pagination-left">
+                    <span>总计 5 个 10 条/页</span>
+                </div>
+                <div class="pagination-right">
+                    <span>跳转到第页</span>
+                    <input type="text" value="1" class="page-input">
+                    <button class="page-btn">1</button>
+                    <button class="page-btn">›</button>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- AI助手入口按钮 -->
+        <button class="toggle-ai-btn" id="toggleAIBtn" onclick="toggleAI()">
+            🤖 AI助手
+        </button>
+
+        <!-- AI助手侧边栏 -->
+        <div class="ai-assistant" id="aiAssistant">
+            <div class="ai-header">
+                <h3>
+                    🤖 AI助手
+                </h3>
+                <div class="header-actions">
+                    <button class="header-btn notification-badge" data-count="2" onclick="showScriptLibrary()">📚 脚本库</button>
+                    <button class="close-ai" onclick="toggleAI()">✕</button>
+                </div>
+            </div>
+            
+            <div class="ai-chat-container empty-state" id="chatContainer">
+                <div class="ai-welcome" id="aiWelcome">
+                    <div class="ai-welcome-icon">🤖</div>
+                    <h2>您好！我是AI助手</h2>
+                    <p>我可以帮您执行各种自动化任务，包括：</p>
+                    <div style="text-align: left; margin: 20px auto; max-width: 380px; font-size: 14px;">
+                        <p style="margin: 12px 0;">📱 <strong>养号任务</strong><br/>
+                        <span style="color: #666; font-size: 13px;">自动浏览、点赞、评论、关注</span></p>
+                        <p style="margin: 12px 0;">📹 <strong>发布视频</strong><br/>
+                        <span style="color: #666; font-size: 13px;">在前两个窗口的ins号发今天的视频</span></p>
+                    </div>
+                    <p style="margin-top: 20px;">您可以直接输入指令，或使用下方的快捷脚本。</p>
+                </div>
+            </div>
+
+            <div class="ai-input-area">
+                <!-- 快捷脚本区域 -->
+                <div class="saved-scripts" id="savedScriptsArea"></div>
+                
+                <textarea 
+                    id="userInput" 
+                    placeholder="输入指令，例如：打开窗口1，并开始今天的养号任务"
+                    rows="3"
+                ></textarea>
+                <button class="btn-send" onclick="sendMessage()">发送</button>
+            </div>
+
+            <!-- 脚本库侧边栏 -->
+            <div class="script-library" id="scriptLibrary">
+                <div class="script-library-header">
+                    <button class="back-btn" onclick="hideScriptLibrary()">←</button>
+                    <h3>脚本库</h3>
+                </div>
+                <div class="script-library-tabs">
+                    <div class="script-tab active" data-tab="saved" onclick="switchScriptTab('saved')">我的脚本</div>
+                    <div class="script-tab" data-tab="shared" onclick="switchScriptTab('shared')">团队分享</div>
+                </div>
+                <div class="script-library-content">
+                    <div id="scriptListContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 浏览器窗口（隐藏） -->
+        <div class="browser-window" id="browserWindow">
+            <div class="browser-header">
+                <div class="browser-tabs">
+                    <div class="browser-tab active">
+                        <span class="tab-icon">📷</span>
+                        <span class="tab-title">InstaShare</span>
+                        <button class="tab-close">✕</button>
+                    </div>
+                </div>
+                <button class="browser-close" onclick="closeBrowser()">✕</button>
+            </div>
+            <div class="browser-addressbar">
+                <button class="nav-btn">←</button>
+                <button class="nav-btn">→</button>
+                <button class="nav-btn">🔄</button>
+                <input type="text" value="https://instashare.social" class="address-input" readonly>
+                <button class="nav-btn">⋮</button>
+            </div>
+            <iframe id="browserFrame" src="social.html" data-account="1"></iframe>
+        </div>
+    </div>
+
+    <!-- 保存脚本模态框 -->
+    <div class="modal-overlay" id="saveScriptModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>💾 保存脚本</h3>
+                <button class="modal-close" onclick="closeSaveScriptModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>脚本名称</label>
+                    <input type="text" id="scriptName" placeholder="例如：养号任务" />
+                </div>
+                <div class="form-group">
+                    <label>脚本描述（可选）</label>
+                    <textarea id="scriptDesc" placeholder="描述这个脚本的功能..." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeSaveScriptModal()">取消</button>
+                <button class="modal-btn modal-btn-primary" onclick="confirmSaveScript()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享脚本模态框 -->
+    <div class="modal-overlay" id="shareScriptModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📤 分享脚本</h3>
+                <button class="modal-close" onclick="closeShareScriptModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>选择团队成员</label>
+                    <div class="team-member-list" id="teamMemberList">
+                        <label class="team-member-item">
+                            <input type="checkbox" value="user1" />
+                            <div class="team-member-avatar">张</div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">张三</div>
+                                <div class="team-member-role">运营专员</div>
+                            </div>
+                        </label>
+                        <label class="team-member-item">
+                            <input type="checkbox" value="user2" />
+                            <div class="team-member-avatar">李</div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">李四</div>
+                                <div class="team-member-role">市场经理</div>
+                            </div>
+                        </label>
+                        <label class="team-member-item">
+                            <input type="checkbox" value="user3" />
+                            <div class="team-member-avatar">王</div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">王五</div>
+                                <div class="team-member-role">技术主管</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeShareScriptModal()">取消</button>
+                <button class="modal-btn modal-btn-primary" onclick="confirmShareScript()">分享</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaShare - 分享生活的每一刻</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #fafafa;
+            color: #262626;
+        }
+        
+        /* 浅色主题 - 账号2 */
+        body.light-theme {
+            background: #fafafa;
+        }
+
+        /* 顶部导航栏 */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #dbdbdb;
+            padding: 10px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 975px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 600;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 24px;
+        }
+        
+        .nav-icon {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .nav-icon:hover {
+            transform: scale(1.1);
+        }
+
+        /* 主内容区域 */
+        .main-container {
+            max-width: 935px;
+            margin: 80px auto 0;
+            display: flex;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        /* 帖子流 */
+        .feed {
+            flex: 1;
+        }
+
+        .post {
+            background: white;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            opacity: 0;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .post-header {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .username {
+            font-weight: 600;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .location {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .post-actions {
+            padding: 8px 16px;
+            display: flex;
+            gap: 16px;
+            font-size: 24px;
+        }
+
+        .action-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+            background: none;
+            border: none;
+            font-size: 24px;
+            padding: 8px;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btn.liked {
+            color: #ed4956;
+            animation: likeAnimation 0.4s ease;
+        }
+
+        @keyframes likeAnimation {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .post-likes {
+            padding: 0 16px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .post-caption {
+            padding: 0 16px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .caption-username {
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .post-comments {
+            padding: 0 16px;
+            font-size: 14px;
+            color: #8e8e8e;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .post-time {
+            padding: 0 16px 12px;
+            font-size: 10px;
+            color: #8e8e8e;
+            text-transform: uppercase;
+        }
+
+        .comment-input-area {
+            border-top: 1px solid #efefef;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .comment-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .post-comment-btn {
+            color: #0095f6;
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 14px;
+            display: none;
+        }
+
+        .post-comment-btn.show {
+            display: block;
+        }
+
+        /* 右侧边栏 */
+        .sidebar {
+            width: 320px;
+            position: sticky;
+            top: 80px;
+            height: fit-content;
+        }
+
+        .current-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 0;
+        }
+
+        .current-user .user-avatar {
+            width: 56px;
+            height: 56px;
+            font-size: 24px;
+        }
+
+        .suggestions-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .suggestions-title h3 {
+            font-size: 14px;
+            color: #8e8e8e;
+            font-weight: 600;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+        }
+
+        .suggestion-info {
+            flex: 1;
+        }
+
+        .suggestion-username {
+            font-weight: 600;
+            font-size: 14px;
+            color: #262626;
+        }
+
+        .suggestion-subtitle {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+
+        .follow-btn {
+            color: #0095f6;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: color 0.2s;
+        }
+
+        .follow-btn:hover {
+            color: #00376b;
+        }
+
+        .follow-btn.followed {
+            color: #262626;
+        }
+
+        /* 用户主页样式 */
+        .user-profile {
+            display: none;
+            background: white;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 40px;
+            margin-bottom: 24px;
+        }
+
+        .user-profile.show {
+            display: block;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 60px;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-username {
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            gap: 5px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        .profile-follow-btn {
+            padding: 8px 24px;
+            background: #0095f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .profile-follow-btn:hover {
+            background: #1877f2;
+        }
+
+        .profile-follow-btn.followed {
+            background: #efefef;
+            color: #262626;
+        }
+
+        .back-to-feed {
+            color: #0095f6;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .back-to-feed.show {
+            display: block;
+        }
+
+        /* 加载指示器 */
+        .loading-indicator {
+            text-align: center;
+            padding: 20px;
+            color: #8e8e8e;
+            display: none;
+        }
+
+        .loading-indicator.show {
+            display: block;
+        }
+
+        /* 自动化动作提示 */
+        .auto-action-indicator {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .auto-action-indicator.show {
+            display: block;
+        }
+        
+        /* 发布页面样式 */
+        .publish-page {
+            display: none;
+            width: 100%;
+            padding: 20px;
+            background: white;
+        }
+        
+        .publish-page.show {
+            display: block;
+        }
+        
+        .publish-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .publish-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #262626;
+        }
+        
+        .upload-area {
+            border: 2px dashed #dbdbdb;
+            border-radius: 12px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #0095f6;
+            background: rgba(0, 149, 246, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        .upload-area h3 {
+            font-size: 20px;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+        
+        .upload-area p {
+            color: #8e8e8e;
+            margin-bottom: 20px;
+        }
+        
+        .upload-btn {
+            padding: 12px 32px;
+            background: #0095f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .upload-btn:hover {
+            background: #1877f2;
+        }
+        
+        .video-preview {
+            display: none;
+        }
+        
+        .video-preview.show {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+        
+        .preview-player {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 9/16;
+        }
+        
+        .video-thumbnail {
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .play-icon {
+            font-size: 64px;
+            color: white;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+        
+        .video-filename {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            color: white;
+            font-size: 14px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px;
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+        }
+        
+        .publish-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #262626;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0095f6;
+        }
+        
+        .caption-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+        
+        .tool-btn {
+            padding: 6px 12px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .tool-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .char-count {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+        
+        .suggested-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        
+        .tag-chip {
+            padding: 6px 12px;
+            background: #efefef;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #262626;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tag-chip:hover {
+            background: #0095f6;
+            color: white;
+        }
+        
+        .publish-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .cancel-btn,
+        .publish-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .cancel-btn {
+            background: #efefef;
+            color: #262626;
+        }
+        
+        .cancel-btn:hover {
+            background: #dbdbdb;
+        }
+        
+        .publish-btn {
+            background: #0095f6;
+            color: white;
+        }
+        
+        .publish-btn:hover {
+            background: #1877f2;
+        }
+        
+        .publishing-progress {
+            display: none;
+            text-align: center;
+            padding: 60px 40px;
+        }
+        
+        .publishing-progress.show {
+            display: block;
+        }
+        
+        .progress-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            animation: rotate 2s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .publishing-progress h3 {
+            font-size: 20px;
+            color: #262626;
+            margin-bottom: 24px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #efefef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0095f6, #1877f2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            color: #8e8e8e;
+            font-size: 14px;
+        }
+        
+        /* 账号切换提示 */
+        .account-switch-indicator {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .account-switch-indicator.show {
+            display: block;
+        }
+        
+        .switch-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .switch-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .switch-info {
+            text-align: left;
+        }
+        
+        .switch-title {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+        
+        .switch-account {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+        }
+        
+        /* 文件选择对话框 */
+        .file-dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .file-dialog-overlay.show {
+            display: flex;
+        }
+        
+        .file-dialog {
+            background: white;
+            border-radius: 12px;
+            width: 600px;
+            max-height: 500px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: dialogSlideIn 0.3s ease;
+        }
+        
+        @keyframes dialogSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .file-dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .file-dialog-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+        }
+        
+        .file-dialog-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #8e8e8e;
+            transition: color 0.2s;
+        }
+        
+        .file-dialog-close:hover {
+            color: #262626;
+        }
+        
+        .file-dialog-path {
+            padding: 12px 20px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .path-icon {
+            font-size: 16px;
+        }
+        
+        .file-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+        
+        .file-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .file-item.selected {
+            background: rgba(0, 149, 246, 0.1);
+            border: 1px solid #0095f6;
+        }
+        
+        .file-icon {
+            font-size: 24px;
+        }
+        
+        .file-name {
+            flex: 1;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .file-size {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+        
+        .file-dialog-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .selected-file-name {
+            font-size: 13px;
+            color: #666;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .dialog-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .dialog-btn-cancel,
+        .dialog-btn-confirm {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .dialog-btn-cancel {
+            background: #f0f0f0;
+            color: #262626;
+        }
+        
+        .dialog-btn-cancel:hover {
+            background: #e0e0e0;
+        }
+        
+        .dialog-btn-confirm {
+            background: #0095f6;
+            color: white;
+        }
+        
+        .dialog-btn-confirm:hover {
+            background: #1877f2;
+        }
+        
+        .dialog-btn-confirm:disabled {
+            background: #dbdbdb;
+            color: #8e8e8e;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="navbar-content">
+            <div class="logo">📷 InstaShare</div>
+            <div class="nav-icons">
+                <span class="nav-icon" onclick="showFeed()">🏠</span>
+                <span class="nav-icon">💬</span>
+                <span class="nav-icon" onclick="showPublishPage()">➕</span>
+                <span class="nav-icon">❤️</span>
+                <span class="nav-icon">👤</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main-container">
+        <!-- 帖子流 -->
+        <div class="feed" id="feed">
+            <div class="back-to-feed" id="backToFeed" onclick="backToFeed()">
+                ← 返回首页
+            </div>
+            
+            <!-- 用户主页（初始隐藏） -->
+            <div class="user-profile" id="userProfile">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar"></div>
+                    <div class="profile-info">
+                        <div class="profile-username" id="profileUsername"></div>
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">156</span>
+                                <span>帖子</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">2.5k</span>
+                                <span>粉丝</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">832</span>
+                                <span>关注</span>
+                            </div>
+                        </div>
+                        <button class="profile-follow-btn" id="profileFollowBtn" onclick="followProfile()">
+                            关注
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 帖子列表 -->
+            <div id="postList"></div>
+            
+            <!-- 发布页面 -->
+            <div class="publish-page" id="publishPage">
+                <div class="publish-container">
+                    <h2 class="publish-title">📹 创建新视频</h2>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <h3>选择要上传的视频</h3>
+                        <p>支持 MP4, MOV, AVI 格式</p>
+                        <button class="upload-btn" onclick="selectVideo()">选择文件</button>
+                        <input type="file" id="videoInput" accept="video/*" style="display: none;" onchange="handleVideoSelect(event)">
+                    </div>
+                    
+                    <div class="video-preview" id="videoPreview">
+                        <div class="preview-player">
+                            <div class="video-thumbnail">
+                                <div class="play-icon">▶</div>
+                                <div class="video-filename" id="videoFilename"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="publish-form">
+                            <div class="form-group">
+                                <label>📝 视频文案</label>
+                                <textarea id="captionInput" placeholder="添加视频描述..." rows="4"></textarea>
+                                <div class="caption-tools">
+                                    <button class="tool-btn" onclick="loadCaptionFromFile()">📄 从文件导入</button>
+                                    <span class="char-count" id="charCount">0/2200</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>🏷️ 标签</label>
+                                <input type="text" id="tagsInput" placeholder="添加标签，用空格分隔...">
+                                <div class="suggested-tags">
+                                    <span class="tag-chip" onclick="addTag('生活')">#生活</span>
+                                    <span class="tag-chip" onclick="addTag('旅行')">#旅行</span>
+                                    <span class="tag-chip" onclick="addTag('美食')">#美食</span>
+                                    <span class="tag-chip" onclick="addTag('vlog')">#vlog</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>🌍 位置</label>
+                                <input type="text" id="locationInput" placeholder="添加位置...">
+                            </div>
+                            
+                            <div class="publish-actions">
+                                <button class="cancel-btn" onclick="cancelPublish()">取消</button>
+                                <button class="publish-btn" onclick="publishVideo()">发布视频</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="publishing-progress" id="publishingProgress">
+                        <div class="progress-icon">⏳</div>
+                        <h3>正在发布视频...</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p class="progress-text" id="progressText">上传中 0%</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="loading-indicator" id="loadingIndicator">
+                加载中...
+            </div>
+        </div>
+
+        <!-- 右侧边栏 -->
+        <div class="sidebar">
+                <div class="current-user">
+                <div class="user-avatar">✈️</div>
+                <div class="user-info">
+                    <div class="username">travel_explorer</div>
+                    <div class="location">旅行探险家</div>
+                </div>
+            </div>
+
+            <div class="suggestions-title">
+                <h3>推荐关注</h3>
+            </div>
+
+            <div id="suggestions"></div>
+        </div>
+    </div>
+
+    <!-- 自动化动作提示 -->
+    <div class="auto-action-indicator" id="autoActionIndicator">
+        正在执行自动化任务...
+    </div>
+    
+    <!-- 账号切换提示 -->
+    <div class="account-switch-indicator" id="accountSwitchIndicator">
+        <div class="switch-content">
+            <div class="switch-avatar">👤</div>
+            <div class="switch-info">
+                <div class="switch-title">切换账号</div>
+                <div class="switch-account" id="switchAccountName"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 文件选择对话框 -->
+    <div class="file-dialog-overlay" id="fileDialogOverlay">
+        <div class="file-dialog">
+            <div class="file-dialog-header">
+                <span class="file-dialog-title">📁 选择要上传的文件</span>
+                <button class="file-dialog-close" onclick="closeFileDialog()">✕</button>
+            </div>
+            <div class="file-dialog-path">
+                <span class="path-icon">📂</span>
+                <span class="path-text">D:\Videos\今日待发布\</span>
+            </div>
+            <div class="file-list" id="fileList">
+                <div class="file-item" onclick="selectFileItem(this, 'vlog_日常记录_2025.mp4')">
+                    <span class="file-icon">🎬</span>
+                    <span class="file-name">vlog_日常记录_2025.mp4</span>
+                    <span class="file-size">45.2 MB</span>
+                </div>
+                <div class="file-item" onclick="selectFileItem(this, '美食探店_推荐_2025.mp4')">
+                    <span class="file-icon">🎬</span>
+                    <span class="file-name">美食探店_推荐_2025.mp4</span>
+                    <span class="file-size">38.7 MB</span>
+                </div>
+                <div class="file-item" onclick="selectFileItem(this, '旅行vlog_风景_2025.mp4')">
+                    <span class="file-icon">🎬</span>
+                    <span class="file-name">旅行vlog_风景_2025.mp4</span>
+                    <span class="file-size">52.1 MB</span>
+                </div>
+            </div>
+            <div class="file-dialog-footer">
+                <span class="selected-file-name" id="selectedFileName">未选择文件</span>
+                <div class="dialog-buttons">
+                    <button class="dialog-btn-cancel" onclick="closeFileDialog()">取消</button>
+                    <button class="dialog-btn-confirm" id="confirmFileBtn" onclick="confirmFileSelection()" disabled>打开</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="social.js"></script>
+    <script>
+        // 为第二个账号更换不同的帖子图片
+        window.addEventListener('load', function() {
+            // 等待social.js加载完成后修改数据
+            setTimeout(() => {
+                if (typeof postsData !== 'undefined') {
+                    postsData[0].image = 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800';
+                    postsData[0].username = 'beach_vibes';
+                    postsData[0].avatar = '🏖️';
+                    postsData[0].location = '巴厘岛, 印尼';
+                    postsData[0].caption = '海边日落，美到窒息 🌅';
+                    
+                    postsData[1].image = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800';
+                    postsData[1].username = 'healthy_eats';
+                    postsData[1].avatar = '🥗';
+                    postsData[1].location = '有机餐厅';
+                    postsData[1].caption = '健康饮食，从每一餐开始！🥗';
+                    
+                    postsData[2].image = 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800';
+                    postsData[2].username = 'mountain_life';
+                    postsData[2].avatar = '⛰️';
+                    postsData[2].location = '阿尔卑斯山';
+                    postsData[2].caption = '登顶的感觉太棒了！#登山 #冒险';
+                    
+                    postsData[3].image = 'https://images.unsplash.com/photo-1511216335778-7cb8f49fa7a3?w=800';
+                    postsData[3].username = 'urban_shots';
+                    postsData[3].avatar = '🏙️';
+                    postsData[3].location = '纽约';
+                    postsData[3].caption = '城市的夜景永远看不腻 #城市 #夜景';
+                    
+                    postsData[4].image = 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=800';
+                    postsData[4].username = 'surf_master';
+                    postsData[4].avatar = '🏄';
+                    postsData[4].location = '夏威夷';
+                    postsData[4].caption = '冲浪季来啦！🏄‍♂️ #冲浪 #海洋';
+                    
+                    postsData[5].image = 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800';
+                    postsData[5].username = 'forest_soul';
+                    postsData[5].avatar = '🌲';
+                    postsData[5].location = '瑞士森林';
+                    postsData[5].caption = '在森林里找到内心的平静 #自然 #森林';
+                    
+                    postsData[6].image = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800';
+                    postsData[6].username = 'peak_seeker';
+                    postsData[6].avatar = '🗻';
+                    postsData[6].location = '珠峰大本营';
+                    postsData[6].caption = '梦想的高度就在眼前！#珠峰 #梦想';
+                    
+                    postsData[7].image = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800';
+                    postsData[7].username = 'island_hopper';
+                    postsData[7].avatar = '🏝️';
+                    postsData[7].location = '马尔代夫';
+                    postsData[7].caption = '天堂般的海岛生活 🏝️ #马尔代夫 #度假';
+                    
+                    // 重新渲染帖子
+                    if (typeof renderPosts === 'function') {
+                        renderPosts();
+                    }
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
+
