@@ -140,6 +140,11 @@
                 <span>窗口同步</span>
             </div>
             
+            <div class="menu-item" onclick="openBatchPublishPanel()">
+                <span class="icon">📹</span>
+                <span>批量发布视频</span>
+            </div>
+            
             <div class="menu-item">
                 <span class="icon">🔌</span>
                 <span>API & MCP</span>
@@ -397,7 +402,10 @@
             </div>
         </div>
 
-        <!-- 浏览器窗口（隐藏） -->
+        <!-- 浏览器窗口容器（支持多个窗口） -->
+        <div id="browserWindowsContainer"></div>
+        
+        <!-- 浏览器窗口（隐藏） - 保留用于兼容性 -->
         <div class="browser-window" id="browserWindow">
             <div class="browser-header">
                 <div class="browser-tabs">
@@ -485,6 +493,92 @@
             <div class="modal-footer">
                 <button class="modal-btn modal-btn-cancel" onclick="closeShareScriptModal()">取消</button>
                 <button class="modal-btn modal-btn-primary" onclick="confirmShareScript()">分享</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量发布视频模态框 -->
+    <div class="modal-overlay" id="batchPublishModal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>📹 批量发布视频</h3>
+                <button class="modal-close" onclick="closeBatchPublishPanel()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="batch-publish-intro">
+                    <p>📱 此功能可以同时打开多个Instagram窗口，并同时执行视频发布任务</p>
+                </div>
+                
+                <div class="form-group">
+                    <label>选择要使用的窗口</label>
+                    <div class="window-selection-list" id="windowSelectionList">
+                        <label class="window-selection-item">
+                            <input type="checkbox" value="MOU-5" checked />
+                            <div class="window-selection-info">
+                                <div class="window-selection-name">
+                                    <span class="platform-icon">🪟</span>
+                                    <span class="platform-icon">📧</span>
+                                    <span>MOU-5</span>
+                                </div>
+                                <div class="window-selection-status">已就绪</div>
+                            </div>
+                        </label>
+                        <label class="window-selection-item">
+                            <input type="checkbox" value="MOU-4" checked />
+                            <div class="window-selection-info">
+                                <div class="window-selection-name">
+                                    <span class="platform-icon">🪟</span>
+                                    <span class="platform-icon">📧</span>
+                                    <span class="platform-icon">📹</span>
+                                    <span>MOU-4 (MOU-1)</span>
+                                </div>
+                                <div class="window-selection-status">已就绪</div>
+                            </div>
+                        </label>
+                        <label class="window-selection-item">
+                            <input type="checkbox" value="MOU-3" />
+                            <div class="window-selection-info">
+                                <div class="window-selection-name">
+                                    <span class="platform-icon">🪟</span>
+                                    <span class="platform-icon">📧</span>
+                                    <span class="platform-icon">➕</span>
+                                    <span>MOU-3</span>
+                                </div>
+                                <div class="window-selection-status">已就绪</div>
+                            </div>
+                        </label>
+                        <label class="window-selection-item">
+                            <input type="checkbox" value="MOU-2" />
+                            <div class="window-selection-info">
+                                <div class="window-selection-name">
+                                    <span class="platform-icon">🪟</span>
+                                    <span class="platform-icon">🇩🇪</span>
+                                    <span class="platform-icon">➕</span>
+                                    <span>MOU-2 (ios test)</span>
+                                </div>
+                                <div class="window-selection-status">已就绪</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>视频文件</label>
+                    <div class="video-files-info">
+                        📹 将自动从本地读取待发布的视频文件
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>文案文件</label>
+                    <div class="caption-files-info">
+                        📝 将自动读取对应的文案文件 (文案1.txt, 文案2.txt, ...)
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeBatchPublishPanel()">取消</button>
+                <button class="modal-btn modal-btn-primary" onclick="startBatchPublish()">开始批量发布</button>
             </div>
         </div>
     </div>

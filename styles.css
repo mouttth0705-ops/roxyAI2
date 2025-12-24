@@ -1016,6 +1016,10 @@ body {
     animation: modalSlideIn 0.3s ease;
 }
 
+.modal-large {
+    max-width: 700px;
+}
+
 @keyframes modalSlideIn {
     from {
         opacity: 0;
@@ -1525,5 +1529,182 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: #555;
+}
+
+/* ============= 批量发布视频样式 ============= */
+
+.batch-publish-intro {
+    background: #e3f2fd;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #1976d2;
+    line-height: 1.6;
+}
+
+.window-selection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.window-selection-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.window-selection-item:hover {
+    background: #f5f5f5;
+    border-color: #2196F3;
+}
+
+.window-selection-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-right: 12px;
+    cursor: pointer;
+}
+
+.window-selection-item input[type="checkbox"]:checked {
+    accent-color: #2196F3;
+}
+
+.window-selection-info {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.window-selection-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+}
+
+.window-selection-name .platform-icon {
+    font-size: 16px;
+}
+
+.window-selection-status {
+    font-size: 13px;
+    color: #4caf50;
+    font-weight: 500;
+}
+
+.video-files-info,
+.caption-files-info {
+    background: #f5f5f5;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+}
+
+/* 多浏览器窗口容器 */
+#browserWindowsContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 2500;
+}
+
+/* 多窗口浏览器样式 */
+.browser-window.multi-window {
+    position: absolute;
+    width: 500px;
+    height: 600px;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.browser-window.multi-window.show {
+    display: flex;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.browser-window.multi-window .browser-header {
+    cursor: move;
+}
+
+.browser-frame-multi {
+    width: 100%;
+    height: calc(100% - 90px);
+    border: none;
+}
+
+/* 浏览器窗口拖拽效果 */
+.browser-window.multi-window.dragging {
+    cursor: move;
+    user-select: none;
+}
+
+/* 批量发布进度指示器 */
+.batch-publish-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.progress-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.progress-item-name {
+    color: #666;
+}
+
+.progress-item-status {
+    font-weight: 500;
+}
+
+.progress-item-status.pending {
+    color: #ff9800;
+}
+
+.progress-item-status.processing {
+    color: #2196F3;
+}
+
+.progress-item-status.completed {
+    color: #4caf50;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .modal-large {
+        max-width: 95%;
+    }
+    
+    .browser-window.multi-window {
+        width: 90%;
+        max-width: 400px;
+        height: 500px;
+    }
 }
 

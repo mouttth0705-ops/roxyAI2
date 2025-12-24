@@ -13,6 +13,10 @@ let dragStartY = 0;
 let windowStartX = 0;
 let windowStartY = 0;
 
+// 多浏览器窗口管理
+let openBrowserWindows = {}; // 存储所有打开的浏览器窗口
+let browserWindowCounter = 0; // 浏览器窗口计数器
+
 // 脚本存储
 let savedScripts = [
     {
@@ -28,6 +32,14 @@ let savedScripts = [
         name: '发布视频',
         description: '在前两个窗口的ins号发今天的视频',
         command: '在前两个窗口的ins号发今天的视频',
+        createdAt: new Date().toISOString(),
+        isShared: false
+    },
+    {
+        id: 'demo3',
+        name: '批量发布视频',
+        description: '同时打开多个窗口并批量发布视频',
+        command: 'batch_publish',
         createdAt: new Date().toISOString(),
         isShared: false
     }
@@ -276,6 +288,12 @@ function executeScript(scriptId, isShared = false) {
     
     if (!script) return;
     
+    // 特殊处理批量发布
+    if (script.command === 'batch_publish') {
+        openBatchPublishPanel();
+        return;
+    }
+    
     const input = document.getElementById('userInput');
     input.value = script.command;
     sendMessage();
@@ -372,7 +390,12 @@ window.addEventListener('message', function(event) {
         addMessageWithActions(statsMessage);
         isTaskRunning = false;
     } else if (event.data.type === 'VIDEO_PUBLISHED') {
-        addMessage('✅ 视频《' + event.data.video + '》发布成功！<br>📱 账号：' + event.data.account);
+        if (event.data.batchMode && event.data.windowKey) {
+            // 批量发布模式
+            addMessage('✅ 窗口 ' + event.data.windowKey.replace('browser_', '') + ' - 视频《' + event.data.video + '》发布成功！');
+        } else {
+            addMessage('✅ 视频《' + event.data.video + '》发布成功！<br>📱 账号：' + event.data.account);
+        }
     } else if (event.data.type === 'CLOSE_FIRST_WINDOW') {
         // 关闭第一个浏览器窗口
         closeBrowser();
@@ -395,21 +418,77 @@ window.addEventListener('message', function(event) {
             }, 2000);
         }, 1000);
     } else if (event.data.type === 'PUBLISH_TASK_COMPLETE') {
-        const videos = event.data.videos;
-        let videoList = '';
-        videos.forEach((v, i) => {
-            videoList += `${i + 1}. ${v.filename} (${v.account})<br>`;
-        });
-        
-        const statsMessage = '✅ 视频发布任务已完成！<br><br>📊 任务统计：<br>• 发布视频：' + 
-            event.data.stats.videosPublished + ' 个<br>• 使用账号：' + 
-            event.data.stats.accountsUsed + ' 个<br><br>📹 已发布视频：<br>' + 
-            videoList + '<br>🎉 所有视频已成功发布，本地文件已清理！';
-        
-        addMessageWithActions(statsMessage);
-        isTaskRunning = false;
+        if (event.data.batchMode && event.data.windowKey) {
+            // 批量发布模式 - 单个窗口完成
+            const windowData = openBrowserWindows[event.data.windowKey];
+            if (windowData) {
+                windowData.publishStatus = 'completed';
+                batchPublishStats.completedWindows++;
+                batchPublishStats.publishedVideos.push({
+                    windowKey: event.data.windowKey,
+                    video: event.data.video,
+                    account: event.data.account || windowData.windowId
+                });
+                
+                addMessage(`✅ 窗口 ${event.data.windowKey.replace('browser_', '')} (${windowData.windowId}) 发布完成！<br>📹 视频：${event.data.video || '视频1.mp4'}`);
+                
+                // 检查是否所有窗口都完成了
+                if (batchPublishStats.completedWindows >= batchPublishStats.totalWindows) {
+                    setTimeout(() => {
+                        showBatchPublishComplete();
+                    }, 1000);
+                }
+            }
+        } else {
+            // 原有的单窗口发布模式
+            const videos = event.data.videos;
+            let videoList = '';
+            videos.forEach((v, i) => {
+                videoList += `${i + 1}. ${v.filename} (${v.account})<br>`;
+            });
+            
+            const statsMessage = '✅ 视频发布任务已完成！<br><br>📊 任务统计：<br>• 发布视频：' + 
+                event.data.stats.videosPublished + ' 个<br>• 使用账号：' + 
+                event.data.stats.accountsUsed + ' 个<br><br>📹 已发布视频：<br>' + 
+                videoList + '<br>🎉 所有视频已成功发布，本地文件已清理！';
+            
+            addMessageWithActions(statsMessage);
+            isTaskRunning = false;
+        }
+    } else if (event.data.type === 'BATCH_PUBLISH_READY') {
+        // 批量发布准备就绪
+        if (batchPublishStats.totalWindows === 0) {
+            batchPublishStats.totalWindows = Object.keys(openBrowserWindows).length;
+        }
     }
 });
+
+// 显示批量发布完成信息
+function showBatchPublishComplete() {
+    let videoList = '';
+    batchPublishStats.publishedVideos.forEach((v, i) => {
+        videoList += `${i + 1}. ${v.video || '视频' + (i + 1) + '.mp4'} (${v.account})<br>`;
+    });
+    
+    const statsMessage = '✅ 批量视频发布任务已完成！<br><br>📊 任务统计：<br>• 发布视频：' + 
+        batchPublishStats.completedWindows + ' 个<br>• 使用窗口：' + 
+        batchPublishStats.totalWindows + ' 个<br><br>📹 已发布视频：<br>' + 
+        videoList + '<br>🎉 所有视频已同时发布完成，本地文件已清理！';
+    
+    addMessageWithActions(statsMessage);
+    
+    // 关闭所有窗口
+    setTimeout(() => {
+        addMessage('🔧 正在关闭所有浏览器窗口...');
+        setTimeout(() => {
+            closeAllMultiBrowserWindows();
+            addMessage('✅ 所有窗口已关闭');
+        }, 1500);
+    }, 2000);
+    
+    isTaskRunning = false;
+    resetBatchPublishStats();
+}
 
 // 工具函数：延迟
 function sleep(ms) {
@@ -902,5 +981,216 @@ document.querySelector('.taskbar-app.active')?.addEventListener('click', functio
 windowControls?.addEventListener('dblclick', function(e) {
     if (!e.target.closest('.window-btn')) {
         toggleMaximize();
+    }
+});
+
+// ============= 批量发布视频功能 =============
+
+// 打开批量发布面板
+function openBatchPublishPanel() {
+    const modal = document.getElementById('batchPublishModal');
+    modal.classList.add('show');
+}
+
+// 关闭批量发布面板
+function closeBatchPublishPanel() {
+    const modal = document.getElementById('batchPublishModal');
+    modal.classList.remove('show');
+}
+
+// 创建新的浏览器窗口
+function createBrowserWindow(windowId, windowName, accountNumber) {
+    browserWindowCounter++;
+    const windowKey = `browser_${browserWindowCounter}`;
+    
+    const container = document.getElementById('browserWindowsContainer');
+    
+    // 创建窗口元素
+    const browserWindow = document.createElement('div');
+    browserWindow.className = 'browser-window multi-window';
+    browserWindow.id = windowKey;
+    browserWindow.dataset.windowId = windowId;
+    browserWindow.dataset.accountNumber = accountNumber;
+    
+    // 计算窗口位置（错开显示）
+    const offsetX = (browserWindowCounter - 1) * 30;
+    const offsetY = (browserWindowCounter - 1) * 30;
+    browserWindow.style.left = `calc(50% + ${offsetX}px)`;
+    browserWindow.style.top = `calc(50% + ${offsetY}px)`;
+    
+    browserWindow.innerHTML = `
+        <div class="browser-header">
+            <div class="browser-tabs">
+                <div class="browser-tab active">
+                    <span class="tab-icon">📷</span>
+                    <span class="tab-title">InstaShare - ${windowName}</span>
+                    <button class="tab-close">✕</button>
+                </div>
+            </div>
+            <button class="browser-close" onclick="closeMultiBrowserWindow('${windowKey}')">✕</button>
+        </div>
+        <div class="browser-addressbar">
+            <button class="nav-btn">←</button>
+            <button class="nav-btn">→</button>
+            <button class="nav-btn">🔄</button>
+            <input type="text" value="https://instashare.social" class="address-input" readonly>
+            <button class="nav-btn">⋮</button>
+        </div>
+        <iframe class="browser-frame-multi" data-account="${accountNumber}"></iframe>
+    `;
+    
+    container.appendChild(browserWindow);
+    
+    // 加载对应的社交媒体页面
+    const iframe = browserWindow.querySelector('iframe');
+    if (accountNumber === 1) {
+        iframe.src = 'social.html';
+    } else if (accountNumber === 2) {
+        iframe.src = 'social2.html';
+    } else {
+        // 对于更多账号，可以循环使用现有页面
+        iframe.src = accountNumber % 2 === 1 ? 'social.html' : 'social2.html';
+    }
+    
+    // 延迟显示窗口
+    setTimeout(() => {
+        browserWindow.classList.add('show');
+    }, 100);
+    
+    // 保存窗口引用
+    openBrowserWindows[windowKey] = {
+        element: browserWindow,
+        iframe: iframe,
+        windowId: windowId,
+        windowName: windowName,
+        accountNumber: accountNumber,
+        publishStatus: 'pending'
+    };
+    
+    return windowKey;
+}
+
+// 关闭多窗口浏览器窗口
+function closeMultiBrowserWindow(windowKey) {
+    const windowData = openBrowserWindows[windowKey];
+    if (windowData) {
+        // 停止iframe中的任务
+        if (windowData.iframe && windowData.iframe.contentWindow) {
+            windowData.iframe.contentWindow.postMessage({
+                type: 'STOP_AUTO_TASK'
+            }, '*');
+        }
+        
+        // 移除窗口
+        windowData.element.classList.remove('show');
+        setTimeout(() => {
+            windowData.element.remove();
+            delete openBrowserWindows[windowKey];
+        }, 300);
+    }
+}
+
+// 关闭所有批量窗口
+function closeAllMultiBrowserWindows() {
+    Object.keys(openBrowserWindows).forEach(windowKey => {
+        closeMultiBrowserWindow(windowKey);
+    });
+    openBrowserWindows = {};
+}
+
+// 开始批量发布
+async function startBatchPublish() {
+    // 获取选中的窗口
+    const checkboxes = document.querySelectorAll('#windowSelectionList input[type="checkbox"]:checked');
+    
+    if (checkboxes.length === 0) {
+        alert('请至少选择一个窗口');
+        return;
+    }
+    
+    if (checkboxes.length > 4) {
+        alert('最多同时支持4个窗口');
+        return;
+    }
+    
+    if (isTaskRunning) {
+        alert('任务正在执行中，请稍候...');
+        return;
+    }
+    
+    // 关闭模态框
+    closeBatchPublishPanel();
+    
+    // 确保数字员工面板打开
+    if (!isAIOpen) {
+        toggleAI();
+    }
+    
+    isTaskRunning = true;
+    
+    // 步骤1: 确认指令
+    const selectedWindows = Array.from(checkboxes).map(cb => cb.value);
+    addMessage(`✅ 已接收批量发布任务！<br>📱 将同时在 ${selectedWindows.length} 个窗口执行发布任务：<br>${selectedWindows.map((w, i) => `${i + 1}. ${w}`).join('<br>')}`);
+    
+    await sleep(2000);
+    
+    // 步骤2: 打开所有选中的窗口
+    addMessage('🔧 正在打开所有窗口...');
+    
+    const windowKeys = [];
+    for (let i = 0; i < selectedWindows.length; i++) {
+        const windowId = selectedWindows[i];
+        const accountNumber = i + 1;
+        const windowKey = createBrowserWindow(windowId, windowId, accountNumber);
+        windowKeys.push(windowKey);
+        await sleep(500); // 错开窗口打开时间
+    }
+    
+    await sleep(2000);
+    
+    // 步骤3: 开始执行发布任务
+    addMessage(`✅ 所有窗口已打开！<br>🚀 开始在 ${selectedWindows.length} 个窗口同时执行发布任务...`);
+    
+    await sleep(1500);
+    
+    // 步骤4: 通知所有窗口开始发布
+    addMessage('📹 正在同时执行视频发布流程...<br>⏱️ 预计执行时间：3-4分钟');
+    
+    windowKeys.forEach((windowKey, index) => {
+        const windowData = openBrowserWindows[windowKey];
+        if (windowData && windowData.iframe && windowData.iframe.contentWindow) {
+            // 等待iframe加载完成
+            setTimeout(() => {
+                windowData.iframe.contentWindow.postMessage({
+                    type: 'START_PUBLISH_TASK',
+                    batchMode: true,
+                    accountNumber: windowData.accountNumber,
+                    windowKey: windowKey
+                }, '*');
+            }, 2000 + index * 500);
+        }
+    });
+}
+
+// 监听批量发布的消息更新
+let batchPublishStats = {
+    totalWindows: 0,
+    completedWindows: 0,
+    publishedVideos: []
+};
+
+// 重置批量发布统计
+function resetBatchPublishStats() {
+    batchPublishStats = {
+        totalWindows: 0,
+        completedWindows: 0,
+        publishedVideos: []
+    };
+}
+
+// 点击模态框外部关闭
+document.getElementById('batchPublishModal')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeBatchPublishPanel();
     }
 });
