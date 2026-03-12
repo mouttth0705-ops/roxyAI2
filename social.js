@@ -510,7 +510,7 @@ window.addEventListener('message', function(event) {
     } else if (event.data.type === 'STOP_AUTO_TASK') {
         stopAutoTask();
     } else if (event.data.type === 'START_PUBLISH_TASK') {
-        runPublishTask();
+        runPublishTask(event.data);
     }
 });
 
@@ -780,13 +780,13 @@ function isSecondAccount() {
 }
 
 // 自动化发布任务 - 单个账号版本
-async function runPublishTask() {
+async function runPublishTask(taskConfig = {}) {
     if (publishTaskRunning) return;
     
     publishTaskRunning = true;
     
     const isAccount2 = isSecondAccount();
-    const videoFile = isAccount2 ? '旅行vlog_风景_2025.mp4' : 'vlog_日常记录_2025.mp4';
+    const videoFile = taskConfig.videoPath || (isAccount2 ? '旅行vlog_风景_2025.mp4' : 'vlog_日常记录_2025.mp4');
     const accountName = isAccount2 ? 'ins_account_2' : 'ins_account_1';
     const tag1 = isAccount2 ? '旅行' : '生活';
     const tag2 = isAccount2 ? '风景' : 'vlog';
@@ -826,31 +826,9 @@ async function runPublishTask() {
         
         sendTaskUpdate(`✅ ${isAccount2 ? '第二个' : '第一个'}ins账号视频发布成功！`);
         
-        if (!isAccount2) {
-            // 第一个账号发布完成，通知父窗口关闭并打开第二个窗口
-            await randomDelay(1500, 2000);
-            sendTaskUpdate('🔄 关闭第一个窗口...');
-            if (window.parent) {
-                window.parent.postMessage({
-                    type: 'CLOSE_FIRST_WINDOW'
-                }, '*');
-            }
-            
-            await randomDelay(1000, 1500);
-            
-            // 通知父窗口打开第二个窗口
-            sendTaskUpdate('🔄 打开第二个窗口（ins账号2）...');
-            if (window.parent) {
-                window.parent.postMessage({
-                    type: 'OPEN_SECOND_WINDOW',
-                    account: 'ins_account_2'
-                }, '*');
-            }
-        } else {
-            // 第二个账号发布完成，通知任务完成
-            await randomDelay(1500, 2000);
-            sendPublishTaskComplete();
-        }
+        // 发布完成，通知任务完成（不再打开第二个窗口）
+        await randomDelay(1500, 2000);
+        sendPublishTaskComplete();
         
     } catch (error) {
         console.error('发布任务出错：', error);
@@ -868,7 +846,7 @@ function sendPublishTaskComplete() {
             videos: publishedVideos,
             stats: {
                 videosPublished: publishedVideos.length,
-                accountsUsed: 2
+                accountsUsed: 1
             }
         }, '*');
     }

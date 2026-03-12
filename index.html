@@ -341,72 +341,439 @@
             </div>
         </div>
         </div>
+    </div>
 
-        <!-- 数字员工入口按钮 -->
-        <button class="toggle-ai-btn" id="toggleAIBtn" onclick="toggleAI()">
-            🤖 数字员工
-        </button>
+    <!-- AI Agent入口按钮 -->
+    <button class="toggle-ai-btn" id="toggleAIBtn" onclick="toggleAI()">
+        🤖 AI Agent
+    </button>
 
-        <!-- 数字员工侧边栏 -->
-        <div class="ai-assistant" id="aiAssistant">
+    <!-- AI Agent独立窗口 -->
+    <div class="ai-assistant" id="aiAssistant">
             <div class="ai-header">
                 <h3>
-                    🤖 数字员工
+                    <span class="window-icon">🤖</span>
+                    <span>AI Agent</span>
                 </h3>
                 <div class="header-actions">
-                    <button class="header-btn notification-badge" data-count="2" onclick="showScriptLibrary()">📚 脚本库</button>
-                    <button class="close-ai" onclick="toggleAI()">✕</button>
+                    <div class="ai-window-controls">
+                        <button class="ai-window-btn ai-minimize-btn" onclick="minimizeAIWindow()" title="最小化">
+                            <svg width="12" height="12" viewBox="0 0 12 12">
+                                <line x1="0" y1="6" x2="12" y2="6" stroke="currentColor" stroke-width="1"/>
+                            </svg>
+                        </button>
+                        <button class="ai-window-btn ai-maximize-btn" id="aiMaximizeBtn" onclick="toggleAIMaximize()" title="最大化">
+                            <svg width="12" height="12" viewBox="0 0 12 12">
+                                <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1"/>
+                            </svg>
+                        </button>
+                        <button class="ai-window-btn ai-close-btn" onclick="closeAIWindow()" title="关闭">
+                            <svg width="12" height="12" viewBox="0 0 12 12">
+                                <line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="1"/>
+                                <line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="1"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
             
-            <div class="ai-chat-container empty-state" id="chatContainer">
-                <div class="ai-welcome" id="aiWelcome">
-                    <div class="ai-welcome-icon">🤖</div>
-                    <h2>您好！我是数字员工</h2>
-                    <p>我可以帮您执行各种自动化任务，包括：</p>
-                    <div style="text-align: left; margin: 20px auto; max-width: 380px; font-size: 14px;">
-                        <p style="margin: 12px 0;">📱 <strong>养号任务</strong><br/>
-                        <span style="color: #666; font-size: 13px;">自动浏览、点赞、评论、关注</span></p>
-                        <p style="margin: 12px 0;">📹 <strong>发布视频</strong><br/>
-                        <span style="color: #666; font-size: 13px;">在前两个窗口的ins号发今天的视频</span></p>
+            <!-- AI Agent 主体内容区 -->
+            <div class="ai-main-content">
+                <!-- 左侧边栏 -->
+                <div class="ai-sidebar" id="aiSidebar">
+                    <!-- 功能导航 -->
+                    <div class="ai-nav-section">
+                        <button class="ai-nav-item" onclick="showScriptLibrary()" title="脚本库">
+                            <span class="ai-nav-icon">📚</span>
+                            <span class="ai-nav-text">脚本库</span>
+                            <span class="ai-nav-badge notification-badge" data-count="2"></span>
+                        </button>
+                        <button class="ai-nav-item" onclick="showModelManagement()" title="模型管理">
+                            <span class="ai-nav-icon">🤖</span>
+                            <span class="ai-nav-text">模型管理</span>
+                        </button>
+                        <button class="ai-nav-item" onclick="showTaskManagement()" title="任务管理">
+                            <span class="ai-nav-icon">📋</span>
+                            <span class="ai-nav-text">任务管理</span>
+                        </button>
+                        <button class="ai-nav-item" onclick="showHelpCenter()" title="帮助中心">
+                            <span class="ai-nav-icon">❓</span>
+                            <span class="ai-nav-text">帮助中心</span>
+                        </button>
                     </div>
-                    <p style="margin-top: 20px;">您可以直接输入指令，或使用下方的快捷脚本。</p>
+                    
+                    <!-- 对话历史 -->
+                    <div class="ai-history-section">
+                        <div class="ai-history-header">
+                            <span class="ai-history-title">对话记录</span>
+                            <button class="ai-history-new-btn" onclick="startNewConversation()" title="新建对话">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M14 8H8V2H6v6H0v2h6v6h2v-6h6z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="ai-history-list" id="aiHistoryList">
+                            <!-- 对话记录动态渲染 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 侧边栏折叠按钮 -->
+                    <button class="ai-sidebar-toggle" onclick="toggleAISidebar()" title="折叠/展开侧边栏">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M10 3L6 8l4 5V3z"/>
+                        </svg>
+                    </button>
                 </div>
-            </div>
-
-            <div class="ai-input-area">
-                <!-- 快捷脚本区域 -->
-                <div class="saved-scripts" id="savedScriptsArea"></div>
                 
-                <textarea 
-                    id="userInput" 
-                    placeholder="输入指令，例如：打开窗口1，并开始今天的养号任务"
-                    rows="3"
-                ></textarea>
-                <button class="btn-send" onclick="sendMessage()">发送</button>
-            </div>
+                <!-- 右侧内容区 -->
+                <div class="ai-chat-area">
+                    <!-- 聊天视图 -->
+                    <div class="ai-view ai-chat-view active" id="chatView">
+                        <div class="ai-chat-container empty-state" id="chatContainer">
+                            <div class="ai-welcome" id="aiWelcome">
+                                <div class="ai-welcome-icon">🤖</div>
+                                <h2>您好！我是 AI Agent</h2>
+                                <p>我可以帮您执行各种自动化任务，包括：</p>
+                                <div style="text-align: left; margin: 20px auto; max-width: 380px; font-size: 14px;">
+                                    <p style="margin: 12px 0;">📱 <strong>养号任务</strong><br/>
+                                    <span style="color: #666; font-size: 13px;">自动浏览、点赞、评论、关注</span></p>
+                                    <p style="margin: 12px 0;">📹 <strong>发布视频</strong><br/>
+                                    <span style="color: #666; font-size: 13px;">在前两个窗口的ins号发今天的视频</span></p>
+                                </div>
+                                <p style="margin-top: 20px;">您可以直接输入指令，或使用下方的快捷脚本。</p>
+                            </div>
+                        </div>
+                    </div>
 
-            <!-- 脚本库侧边栏 -->
-            <div class="script-library" id="scriptLibrary">
-                <div class="script-library-header">
-                    <button class="back-btn" onclick="hideScriptLibrary()">←</button>
-                    <h3>脚本库</h3>
-                </div>
-                <div class="script-library-tabs">
-                    <div class="script-tab active" data-tab="saved" onclick="switchScriptTab('saved')">我的脚本</div>
-                    <div class="script-tab" data-tab="shared" onclick="switchScriptTab('shared')">团队分享</div>
-                </div>
-                <div class="script-library-content">
-                    <div id="scriptListContent"></div>
+                    <!-- 聊天输入区（独立） -->
+                    <div class="ai-input-area" id="aiInputArea">
+                        <!-- 快捷脚本区域 -->
+                        <div class="saved-scripts" id="savedScriptsArea"></div>
+                        
+                        <textarea 
+                            id="userInput" 
+                            placeholder="输入指令，例如：打开窗口1，并开始今天的养号任务"
+                            rows="3"
+                        ></textarea>
+                        <button class="btn-send" onclick="sendMessage()">发送</button>
+                    </div>
+
+                    <!-- 脚本库视图 -->
+                    <div class="ai-view ai-script-library-view" id="scriptLibraryView">
+                        <div class="ai-view-header">
+                            <button class="ai-view-back-btn" onclick="hideScriptLibrary()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M12 4L6 10l6 6V4z"/>
+                                </svg>
+                                <span>返回对话</span>
+                            </button>
+                            <h2 class="ai-view-title">📚 脚本库</h2>
+                        </div>
+                        
+                        <div class="script-library" id="scriptLibrary">
+                                <div class="script-library-tabs">
+                                    <div class="script-tab active" data-tab="saved" onclick="switchScriptTab('saved')">我的脚本</div>
+                                    <div class="script-tab" data-tab="shared" onclick="switchScriptTab('shared')">团队分享</div>
+                                    <button class="script-import-btn" onclick="openImportScriptModal()">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                            <path d="M8 5L3 10h3v4h4v-4h3zM2 2h12v2H2z"/>
+                                        </svg>
+                                        导入脚本
+                                    </button>
+                                </div>
+                                <div class="script-library-content">
+                                    <div id="scriptListContent"></div>
+                                </div>
+                        </div>
+                    </div>
+
+                    <!-- 模型管理视图 -->
+                    <div class="ai-view ai-model-view" id="modelView">
+                        <div class="ai-view-header">
+                            <button class="ai-view-back-btn" onclick="hideModelManagement()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M12 4L6 10l6 6V4z"/>
+                                </svg>
+                                <span>返回对话</span>
+                            </button>
+                            <h2 class="ai-view-title">🤖 模型管理</h2>
+                        </div>
+                        <div class="ai-view-content" id="modelContent" style="padding: 20px; overflow-y: auto;">
+                            <!-- API配置区 -->
+                            <div class="model-config-section">
+                                <h3 class="model-section-title">API配置</h3>
+                                <div class="model-config-card">
+                                    <div class="form-group">
+                                        <label>API密钥</label>
+                                        <div style="display: flex; gap: 8px;">
+                                            <input type="password" id="apiKeyInput" class="model-input" placeholder="请输入硅基流动API Key" value="">
+                                            <button class="model-btn model-btn-secondary" onclick="toggleApiKeyVisibility()">
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                                    <path d="M8 4C4.5 4 1.5 6.5 0 8c1.5 1.5 4.5 4 8 4s6.5-2.5 8-4c-1.5-1.5-4.5-4-8-4zm0 7c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3-1.3 3-3 3zm0-5c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <div class="form-hint">硅基流动官网：<a href="https://siliconflow.cn" target="_blank" style="color: #667eea;">siliconflow.cn</a></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>API端点</label>
+                                        <input type="text" id="apiEndpointInput" class="model-input" value="https://api.siliconflow.cn/v1" readonly>
+                                        <div class="form-hint">Base URL，实际请求会自动添加 /chat/completions</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模型选择区 -->
+                            <div class="model-config-section">
+                                <h3 class="model-section-title">模型选择</h3>
+                                <div class="model-config-card">
+                                    <div class="form-group">
+                                        <label>模型名称</label>
+                                        <input type="text" id="modelNameInput" class="model-input" value="Pro/deepseek-ai/DeepSeek-V3.2" placeholder="输入模型名称，例如：Pro/deepseek-ai/DeepSeek-V3.2">
+                                        <div class="form-hint">支持的模型请参考硅基流动官方文档</div>
+                                    </div>
+                                    <div class="model-preset-list">
+                                        <div class="model-preset-title">常用模型：</div>
+                                        <div class="model-preset-tags">
+                                            <button class="model-preset-tag" onclick="setPresetModel('Pro/deepseek-ai/DeepSeek-V3.2')">
+                                                🤖 DeepSeek V3.2 Pro
+                                            </button>
+                                            <button class="model-preset-tag" onclick="setPresetModel('deepseek-ai/DeepSeek-V3')">
+                                                🤖 DeepSeek V3
+                                            </button>
+                                            <button class="model-preset-tag" onclick="setPresetModel('Qwen/Qwen2.5-72B-Instruct')">
+                                                🌟 Qwen 2.5 72B
+                                            </button>
+                                            <button class="model-preset-tag" onclick="setPresetModel('meta-llama/Llama-3.3-70B-Instruct')">
+                                                🦙 Llama 3.3 70B
+                                            </button>
+                                            <button class="model-preset-tag" onclick="setPresetModel('THUDM/glm-4-9b-chat')">
+                                                💡 GLM-4 9B
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模型参数配置 -->
+                            <div class="model-config-section">
+                                <h3 class="model-section-title">模型参数</h3>
+                                <div class="model-config-card">
+                                    <div class="form-group">
+                                        <label>温度 (Temperature)</label>
+                                        <input type="range" id="temperatureInput" class="model-slider" min="0" max="2" step="0.1" value="0.7" oninput="updateTemperatureValue(this.value)">
+                                        <div class="slider-value" id="temperatureValue">0.7</div>
+                                        <div class="form-hint">控制回复的随机性，越高越有创意</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>最大Token数</label>
+                                        <input type="number" id="maxTokensInput" class="model-input" value="2048" min="100" max="8192" step="100">
+                                        <div class="form-hint">单次回复的最大长度</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 保存按钮 -->
+                            <div class="model-save-section">
+                                <button class="model-btn model-btn-primary model-save-btn" onclick="saveApiConfig()">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M13 3l-8 8-4-4 1.5-1.5L5 8l6.5-6.5z"/>
+                                    </svg>
+                                    保存所有配置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 任务管理视图 -->
+                    <div class="ai-view ai-task-view" id="taskView">
+                        <div class="ai-view-header">
+                            <button class="ai-view-back-btn" onclick="hideTaskManagement()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M12 4L6 10l6 6V4z"/>
+                                </svg>
+                                <span>返回对话</span>
+                            </button>
+                            <h2 class="ai-view-title">📋 任务管理</h2>
+                            <button class="ai-view-action-btn" onclick="openCreateTaskModal()" title="创建任务">
+                                <span>➕ 创建任务</span>
+                            </button>
+                        </div>
+                        <div class="ai-view-content" id="taskContent">
+                            <div class="coming-soon">
+                                <div class="coming-soon-icon">🚧</div>
+                                <h3>功能开发中</h3>
+                                <p>任务管理功能即将推出，敬请期待！</p>
+                                <div class="feature-list">
+                                    <div class="feature-item">✓ 查看所有执行的任务</div>
+                                    <div class="feature-item">✓ 任务执行历史</div>
+                                    <div class="feature-item">✓ 定时任务设置</div>
+                                    <div class="feature-item">✓ 任务统计报表</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 帮助中心视图 -->
+                    <div class="ai-view ai-help-view" id="helpView">
+                        <div class="ai-view-header">
+                            <button class="ai-view-back-btn" onclick="hideHelpCenter()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M12 4L6 10l6 6V4z"/>
+                                </svg>
+                                <span>返回对话</span>
+                            </button>
+                            <h2 class="ai-view-title">❓ 帮助中心</h2>
+                        </div>
+                        <div class="help-content" id="helpContent">
+                            <div class="help-section">
+                                <h3 class="help-section-title">🚀 快速开始</h3>
+                                <div class="help-card">
+                                    <h4>什么是 AI Agent？</h4>
+                                    <p>AI Agent 是一个智能自动化助手，可以通过自然语言指令控制浏览器执行各种自动化任务，如养号、发布内容、数据采集等。</p>
+                                </div>
+                                <div class="help-card">
+                                    <h4>如何创建脚本？</h4>
+                                    <ol>
+                                        <li>在聊天框中输入任务指令</li>
+                                        <li>AI Agent 执行任务后，点击"💾 收藏脚本"</li>
+                                        <li>输入脚本名称和描述</li>
+                                        <li>脚本保存到脚本库，可随时执行</li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <div class="help-section">
+                                <h3 class="help-section-title">📚 功能说明</h3>
+                                <div class="help-card">
+                                    <h4>脚本库</h4>
+                                    <p>管理所有保存的自动化脚本，支持编辑、执行、下载和分享。每个脚本由多个步骤组成，可以查看详细配置。</p>
+                                </div>
+                                <div class="help-card">
+                                    <h4>模型管理</h4>
+                                    <p>配置 AI 模型连接，支持 OpenAI、Claude、Gemini 等多种模型，可自定义 API 密钥和参数。</p>
+                                </div>
+                                <div class="help-card">
+                                    <h4>任务管理</h4>
+                                    <p>查看所有执行过的任务历史，支持定时任务设置和任务统计报表。</p>
+                                </div>
+                            </div>
+
+                            <div class="help-section">
+                                <h3 class="help-section-title">💡 使用技巧</h3>
+                                <div class="help-card">
+                                    <h4>脚本步骤类型</h4>
+                                    <ul>
+                                        <li><strong>⚡ 操作</strong> - 点击、滚动、打开窗口等基础操作</li>
+                                        <li><strong>🎯 选择器</strong> - 使用 CSS 选择器或 XPath 定位元素</li>
+                                        <li><strong>✏️ 输入</strong> - 填写表单、上传文件</li>
+                                        <li><strong>📜 JS脚本</strong> - 执行自定义 JavaScript 代码</li>
+                                        <li><strong>🔄 循环</strong> - 批量重复执行操作</li>
+                                        <li><strong>⏱️ 等待</strong> - 延迟执行，等待页面加载</li>
+                                    </ul>
+                                </div>
+                                <div class="help-card">
+                                    <h4>快捷键</h4>
+                                    <ul>
+                                        <li><kbd>Enter</kbd> - 发送消息（Shift+Enter 换行）</li>
+                                        <li><kbd>Ctrl</kbd> + <kbd>K</kbd> - 打开脚本库</li>
+                                        <li><kbd>Ctrl</kbd> + <kbd>N</kbd> - 新建对话</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="help-section">
+                                <h3 class="help-section-title">🔗 相关链接</h3>
+                                <div class="help-links">
+                                    <a href="#" class="help-link">
+                                        <span class="help-link-icon">📖</span>
+                                        <span class="help-link-text">完整文档</span>
+                                    </a>
+                                    <a href="#" class="help-link">
+                                        <span class="help-link-icon">🎥</span>
+                                        <span class="help-link-text">视频教程</span>
+                                    </a>
+                                    <a href="#" class="help-link">
+                                        <span class="help-link-icon">💬</span>
+                                        <span class="help-link-text">社区讨论</span>
+                                    </a>
+                                    <a href="#" class="help-link">
+                                        <span class="help-link-icon">🐛</span>
+                                        <span class="help-link-text">反馈问题</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="help-footer">
+                                <p>版本：v1.0.0 | 最后更新：2025-02-05</p>
+                                <p>如有问题，请联系技术支持</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 脚本详情视图 -->
+                    <div class="ai-view ai-script-detail-view" id="scriptDetailView">
+                        <div class="ai-view-header">
+                            <button class="ai-view-back-btn" onclick="hideScriptDetail()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M12 4L6 10l6 6V4z"/>
+                                </svg>
+                                <span>返回脚本库</span>
+                            </button>
+                            <h2 class="ai-view-title" id="scriptDetailTitle">📄 脚本详情</h2>
+                            <div class="script-detail-actions">
+                                <button class="script-detail-action-btn btn-edit" onclick="openScriptEditor()" title="编辑脚本">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M12.5 1.5l2 2-9 9H3.5v-2l9-9zM14 0l-1.5 1.5 2 2L16 2l-2-2z"/>
+                                    </svg>
+                                    <span>编辑</span>
+                                </button>
+                                <button class="script-detail-action-btn btn-run" onclick="executeCurrentScript()" title="执行脚本">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M4 2v12l10-6z"/>
+                                    </svg>
+                                    <span>执行</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="script-detail-content" id="scriptDetailContent">
+                            <!-- 脚本详情内容将动态插入 -->
+                        </div>
+                    </div>
+
+                    <!-- 脚本编辑器视图 -->
+                    <div class="ai-view ai-script-editor-view" id="scriptEditorView">
+                        <div class="ai-view-header">
+                            <button class="ai-view-back-btn" onclick="closeScriptEditor()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M12 4L6 10l6 6V4z"/>
+                                </svg>
+                                <span>返回详情</span>
+                            </button>
+                            <h2 class="ai-view-title" id="scriptEditorTitle">✏️ 编辑脚本</h2>
+                            <div class="script-detail-actions">
+                                <button class="script-detail-action-btn btn-save" onclick="saveScriptEditor()" title="保存脚本">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M13 0H3a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V2a2 2 0 00-2-2zM4 2h8v4H4V2zm8 12H4V8h8v6z"/>
+                                    </svg>
+                                    <span>保存</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="script-editor-content" id="scriptEditorContent">
+                            <!-- 脚本编辑器内容将动态插入 -->
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- 浏览器窗口容器（支持多个窗口） -->
-        <div id="browserWindowsContainer"></div>
-        
-        <!-- 浏览器窗口（隐藏） - 保留用于兼容性 -->
-        <div class="browser-window" id="browserWindow">
+    <!-- 浏览器窗口容器（支持多个窗口） -->
+    <div id="browserWindowsContainer"></div>
+    
+    <!-- 浏览器窗口（隐藏） - 保留用于兼容性 -->
+    <div class="browser-window" id="browserWindow">
             <div class="browser-header">
                 <div class="browser-tabs">
                     <div class="browser-tab active">
@@ -435,7 +802,6 @@
             <div class="resize-handle resize-ne"></div>
             <div class="resize-handle resize-nw"></div>
         </div>
-    </div>
 
     <!-- 保存脚本模态框 -->
     <div class="modal-overlay" id="saveScriptModal">
@@ -506,11 +872,102 @@
         </div>
     </div>
 
-    <!-- 批量发布视频模态框 -->
+    <!-- 导入脚本模态框 -->
+    <div class="modal-overlay" id="importScriptModal">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>📥 导入脚本</h3>
+                <button class="modal-close" onclick="closeImportScriptModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-tabs">
+                    <div class="import-tabs-left">
+                        <button class="import-tab active" data-tab="file" onclick="switchImportTab('file')">
+                            📁 文件上传
+                        </button>
+                        <button class="import-tab" data-tab="paste" onclick="switchImportTab('paste')">
+                            📋 粘贴导入
+                        </button>
+                    </div>
+                    <button class="import-tab import-tab-download" onclick="downloadScriptTemplate()">
+                        📥 下载模板
+                    </button>
+                </div>
+
+                <!-- 文件上传 -->
+                <div class="import-content" id="importFileContent">
+                    <div class="upload-area" onclick="document.getElementById('scriptFileInput').click()">
+                        <input type="file" id="scriptFileInput" accept=".json" style="display: none;" onchange="handleFileUpload(event)">
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">点击选择文件或拖拽到此处</div>
+                        <div class="upload-hint">支持 .json 格式</div>
+                    </div>
+                    <div class="import-preview" id="filePreview" style="display: none;">
+                        <div class="preview-header">
+                            <span>文件预览</span>
+                            <button class="preview-close" onclick="clearFilePreview()">✕</button>
+                        </div>
+                        <pre class="preview-code" id="filePreviewCode"></pre>
+                    </div>
+                </div>
+
+                <!-- 粘贴导入 -->
+                <div class="import-content" id="importPasteContent" style="display: none;">
+                    <div class="paste-example">
+                        <div class="paste-example-header">
+                            <span>JSON格式示例：</span>
+                            <button class="paste-copy-btn" onclick="copyTemplateToClipboard()">
+                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M4 2h8v2H4V2zm0 4h8v2H4V6zm0 4h8v2H4v-2z"/>
+                                </svg>
+                                复制模板
+                            </button>
+                        </div>
+                        <pre class="paste-example-code">{
+  "name": "示例脚本",
+  "description": "这是一个示例脚本",
+  "url": "https://example.com",
+  "variables": [
+    { "name": "username", "defaultValue": "admin" }
+  ],
+  "steps": [
+    {
+      "type": "scroll",
+      "name": "滚动页面",
+      "selector": "",
+      "xpath": "",
+      "value": "",
+      "url": "",
+      "duration": 0,
+      "x": 0,
+      "y": 1000,
+      "text": "",
+      "tag_name": "",
+      "attrs": null,
+      "description": "向下滚动1000像素",
+      "intent": "加载更多内容以获取完整数据"
+    }
+  ]
+}</pre>
+                    </div>
+                    <div class="form-group">
+                        <label>粘贴JSON数据：</label>
+                        <textarea id="pasteScriptInput" class="paste-textarea" rows="12" placeholder="将JSON数据粘贴到这里..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeImportScriptModal()">取消</button>
+                <button class="modal-btn modal-btn-primary" onclick="confirmImportScript()">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务配置模态框 -->
     <div class="modal-overlay" id="batchPublishModal">
         <div class="modal modal-large">
             <div class="modal-header">
-                <h3>📹 批量发布视频</h3>
+                <h3>⚙️ 任务配置</h3>
                 <button class="modal-close" onclick="closeBatchPublishPanel()">✕</button>
             </div>
             <div class="modal-body">
@@ -518,6 +975,16 @@
                     <p>📱 此功能可以同时打开多个Instagram窗口，并同时执行视频发布任务</p>
                 </div>
                 
+                <div class="form-group">
+                    <label>任务名称</label>
+                    <input type="text" id="taskConfigName" class="form-input" placeholder="例如：今日批量发布" value="批量发布视频">
+                </div>
+                
+                <div class="form-group">
+                    <label>任务描述（可选）</label>
+                    <input type="text" id="taskConfigDesc" class="form-input" placeholder="简要描述任务内容">
+                </div>
+
                 <div class="form-group">
                     <label>选择要使用的窗口</label>
                     <div class="window-selection-list" id="windowSelectionList">
@@ -572,22 +1039,97 @@
                 </div>
 
                 <div class="form-group">
-                    <label>视频文件</label>
-                    <div class="video-files-info">
-                        📹 将自动从本地读取待发布的视频文件
-                    </div>
+                    <label>视频文件路径</label>
+                    <input type="text" id="taskConfigVideoPath" class="form-input" placeholder="视频文件路径或目录，支持多个用逗号分隔">
                 </div>
 
                 <div class="form-group">
-                    <label>文案文件</label>
-                    <div class="caption-files-info">
-                        📝 将自动读取对应的文案文件 (文案1.txt, 文案2.txt, ...)
+                    <label>文案文件路径</label>
+                    <input type="text" id="taskConfigCaptionPath" class="form-input" placeholder="文案文件路径，支持多个用逗号分隔 (文案1.txt, 文案2.txt, ...)">
+                </div>
+
+                <div class="form-group">
+                    <label>定时执行</label>
+                    <div class="task-schedule-config">
+                        <label class="task-schedule-toggle">
+                            <input type="checkbox" id="taskConfigScheduled">
+                            <span>启用定时任务</span>
+                        </label>
+                        <div class="task-schedule-fields" id="taskScheduleFields">
+                            <div class="schedule-row">
+                                <label>执行日期</label>
+                                <input type="date" id="taskConfigDate" class="form-input form-input-sm">
+                            </div>
+                            <div class="schedule-row">
+                                <label>执行时间</label>
+                                <input type="time" id="taskConfigTime" class="form-input form-input-sm" value="09:00">
+                            </div>
+                            <div class="schedule-row">
+                                <label>重复</label>
+                                <select id="taskConfigRepeat" class="form-input form-input-sm">
+                                    <option value="once">仅一次</option>
+                                    <option value="daily">每日</option>
+                                    <option value="weekly">每周</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button class="modal-btn modal-btn-cancel" onclick="closeBatchPublishPanel()">取消</button>
-                <button class="modal-btn modal-btn-primary" onclick="startBatchPublish()">开始批量发布</button>
+                <button class="modal-btn modal-btn-primary" onclick="startBatchPublish()">保存并执行</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建任务模态框 -->
+    <div class="modal-overlay" id="createTaskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>➕ 创建任务</h3>
+                <button class="modal-close" onclick="closeCreateTaskModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>选择任务类型</label>
+                    <div class="create-task-options" id="createTaskOptions">
+                        <label class="create-task-option">
+                            <input type="radio" name="taskType" value="养号" checked>
+                            <div class="create-task-option-content">
+                                <span class="create-task-icon">📱</span>
+                                <div>
+                                    <div class="create-task-name">养号任务</div>
+                                    <div class="create-task-desc">打开窗口1，浏览、点赞、关注，提升账号活跃度</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="create-task-option">
+                            <input type="radio" name="taskType" value="发布视频">
+                            <div class="create-task-option-content">
+                                <span class="create-task-icon">📹</span>
+                                <div>
+                                    <div class="create-task-name">发布视频</div>
+                                    <div class="create-task-desc">在窗口1的ins账号发布今天的视频</div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="create-task-option">
+                            <input type="radio" name="taskType" value="批量发布">
+                            <div class="create-task-option-content">
+                                <span class="create-task-icon">📹</span>
+                                <div>
+                                    <div class="create-task-name">批量发布视频</div>
+                                    <div class="create-task-desc">同时打开多个窗口，并行发布视频</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeCreateTaskModal()">取消</button>
+                <button class="modal-btn modal-btn-primary" onclick="executeCreatedTask()">立即执行</button>
             </div>
         </div>
     </div>
